@@ -92,7 +92,7 @@ art = {'Rock':rock_txt, 'Paper':paper_txt, 'Scissors':scissors_txt,
 game_count = 0
 game_points = 0
 Running = True
-ppr = []
+prevous_player_responces = []
 
 #defines robot choice for first round
 bot = random.choice(options)
@@ -158,14 +158,14 @@ while Running:
     ).ask()
 
     #adds prevous choice to a list
-    ppr.append (selected)
+    prevous_player_responces.append (selected)
 
     #if there has been more than one game, then the bot will be based on an ai
     #model that has acess to prevous responces
     if game_count >= 1:
         bot = model.respond(
             f'''Here are all the prevous responces in a game of Rock Paper Si-
-            scors Lizard Spock. {ppr}
+            scors Lizard Spock. {prevous_player_responces}
             Choose an option from the list: {options}
             Make sure to only choose options from that list.
             Your goal is to win and outsmart the other person.
