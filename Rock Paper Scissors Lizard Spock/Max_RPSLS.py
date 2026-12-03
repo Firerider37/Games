@@ -1,15 +1,18 @@
+#cat
 '''
 Coder:
     Max Epstein
 Title:
     RPSLS
 Date:
-    11/23/2026
+    12/02/2026
 Description:
-    Rock Paper Scissors Lizzard Spock - but it works in the same way that using a terminal does
+    Rock Paper Scissors Lizard Spock
+    - but it works in the same way that using a terminal does
 Bugs:
     None
 '''
+
 #imports questionary, random, and LMstudio
 import questionary #type: ignore
 from questionary import Choice, Style #type: ignore
@@ -17,7 +20,7 @@ import random
 import lmstudio as lms #type: ignore
 
 #List of options for the game
-options = ['Rock', 'Paper', 'Scissors', 'Lizzard', 'Spock']
+options = ['Rock', 'Paper', 'Scissors', 'Lizard', 'Spock']
 
 #Local AI model for the game
 model = lms.llm("qwen2.5-coder-7b-instruct")
@@ -28,21 +31,122 @@ style = Style([
     ("highlighted", "fg:#5c8dff bold"),
 ])
 
+#ASCII Art
+
+rock_txt = '''
+    _______
+---'   ____)
+      (_____)
+      (_____)
+      (____)
+---.__(___)
+
+'''
+
+paper_txt = '''
+     _______
+---'    ____)____
+           ______)
+          _______)
+         _______)
+---.__________)
+'''
+
+scissors_txt = '''
+    _______
+---'   ____)____
+          ______)
+       __________)
+      (____)
+---.__(___)
+'''
+
+lizard_txt = '''
+    _______
+---'   ____)____
+          ______)
+       __________)
+      (____)
+---.__(___)
+'''
+
+spock_txt = '''
+      _    _
+
+     | |  | |
+    _| |  | |_
+
+   | | |  | | |
+---'   \\  /   )
+
+       |  |  /
+       |    /
+---.___|___/
+'''
+
+art = {'Rock':rock_txt, 'Paper':paper_txt, 'Scissors':scissors_txt,
+'Lizard':lizard_txt, 'Spock':spock_txt}
+
+
 #Game varibles
 game_count = 0
-pts = 0
+game_points = 0
 Running = True
 ppr = []
 
 #defines robot choice for first round
 bot = random.choice(options)
 
+#Defines possible winning combinations & the messages that go with them. 
+#List order is important because it corresponds to the play list
+message = [
+    "Paper covers Rock","Rock smashes Scissors","Rock crushes Lizard",
+    "Spock vaporizes Rock","Scissors cuts Paper","Lizard eats Paper",
+    "Paper disproves Spock","Lizard poisons Spock",
+    "Scissors decapitates Lizard","Spock smashes Scissors"]
+
+#Defines all of the possible combinations of plays that can be made in the
+#game, and the order of the list is important because it corresponds to the 
+#message list
+play = [["Paper", "Rock"],["Rock", "Scissors"],["Rock","Lizard"],
+        ["Spock", "Rock"],["Scissors", "Paper"],["Lizard", "Paper"],
+        ["Paper", "Spock"], ["Lizard", "Spock"],["Scissors", "Lizard"],
+        ["Spock", "Scissors"]]
+
+
+
+def get_winner(player, bot):
+    '''
+    Determines the winner of a round of Rock Paper Scissors Lizard Spock.
+    Args:
+        player (str): The player's choice.
+        bot (str): The bot's choice.
+    Return/Print:
+        Winner Message (str): The message indicating the winner of the round.
+    Raises:
+        None
+    Odd Notes:
+        The function uses the global variable game_points to keep track of the
+        player's score. Including the global variable game_points in the
+        function allows it to be updated when the player wins a round, as this
+        is where the winner is determined
+    '''
+    plays = [player, bot]
+    if player == bot:
+        return "Draw"
+    elif plays in play:
+        return message[play.index(plays)]
+        global game_points
+        game_points += 1
+        return message[play.index(plays[::-1])]
+
 
 while Running:
+    pass
     #Clears screan
     print("\033[H\033[J", end="") 
     #Print top opening
-    print("Welcome to Rock, Paper, Siccors, Lizzard, Spock")
+    print("Welcome to Rock, Paper, Scissors, Lizard, Spock")
 
     #selector panel
     selected = questionary.select(
@@ -56,10 +160,12 @@ while Running:
     #adds prevous choice to a list
     ppr.append (selected)
 
-    #if there has been more than one game, then the bot will be based on an ai model that has acess to prevous responces
+    #if there has been more than one game, then the bot will be based on an ai
+    #model that has acess to prevous responces
     if game_count >= 1:
         bot = model.respond(
-            f'''Here are all the prevous responces in a game of Rock Paper Siccors Lizard Spock. {ppr}
+            f'''Here are all the prevous responces in a game of Rock Paper Si-
+            scors Lizard Spock. {ppr}
             Choose an option from the list: {options}
             Make sure to only choose options from that list.
             Your goal is to win and outsmart the other person.
@@ -69,81 +175,18 @@ while Running:
 
     #displays what you and the bot choose
     print(f"You chose {selected} and the bot chose {bot}")
-    if selected == bot:                               #If the player and the bot got the same thing, display "Draw"
-        print("Draw")  
-    elif selected == "Rock":                          #If the player plays rock
-        if bot == "Paper":                              #and the bot plays paper, print "Player covers rock"
-            print("Paper covers rock")
-            pts += 0
-        elif bot == "Scissors":                         #and the bot plays scissors, print "Rock crusshes scissors", and increase your score by one
-            print("Rock crushes scissors")
-            pts += 1
-        elif bot == "Lizzard":                          #and the bot plays Lizzard, print "Rock crushes lizzard" and increaces you score by one
-            print("Rock crushes lizzard")
-            pts += 1
-        elif bot == "Spock":                            #and the bot plays spock, print "Spock vaporizes rock"
-            print("Spock vaportizes rock")
-            pts += 0
-    elif selected == "Paper":                        #Follows same outline as prevous block
-        if bot == "Rock":
-            print ("Paper covers rock")
-            pts += 1
-        elif bot == "Scissors":
-            print("Scissors cuts paper")
-            pts += 0
-        elif bot == "Lizzard":
-            print("Lizzard eats paper")
-            pts += 0
-        elif bot == "Spock":
-            print("Paper disproves spock")
-            pts += 1
-    elif selected == "Scissors":                     #Follows same outline as prevous block
-        if bot == "Paper":
-            print("Siccors cuts paper")
-            pts += 1
-        elif bot == "Rock":
-            print("Rock cuts scissors")
-            pts += 0
-        elif bot == "Lizzard":
-            print("Scissors decapitates Lizzard")
-            pts += 1
-        elif bot == "Spock":
-            print("Spock smashes scissors")
-            pts += 0
-    elif selected == "Lizzard":                     #Follows same outline as prevous block
-        if bot == "Paper":
-            print("Lizzard eats paper")
-            pts += 1
-        elif bot == "Scissors":
-            print("Scissors decapitates Lizzard")
-            pts += 0
-        elif bot == "Rock":
-            print("Rock crushes Lizzard")
-            pts += 0
-        elif bot == "Spock":
-            print("Lizzard poisons Spock")
-            pts += 1
-    elif selected == "Spock":                      #Follows same outline as prevous block
-        if bot == "Paper":
-            print("Paper disproves Spock")
-            pts += 0
-        elif bot == "Scissors":
-            print("Spock smashes scissors")
-            pts += 1
-        elif bot == "Lizzard":
-            print("Lizzard poisons Spock")
-            pts += 0
-        elif bot == "Rock":
-            print("Spock vaporizes Rock")
-            pts += 1
+    print(art[selected] + "\n" + art[bot])
+
+    #determines the winner and prints the message
+    print(get_winner(selected, bot))
 
     #increases games played by one
     game_count += 1
 
     #prints how many games you have won and total games
-    print(f"You have won {pts} points out of {game_count} games.")
+    print(f"You have won {game_points} points out of {game_count} games.")
 
-    #asks if you want to play again, and if it isn't yes, stop the running loop
+    #asks if you want to play again, and if it isn't yes stop the running loop
     if not questionary.confirm("Play again?").ask():
         Running = False
 
