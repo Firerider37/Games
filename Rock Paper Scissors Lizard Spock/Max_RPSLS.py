@@ -135,9 +135,10 @@ def get_winner(player, bot):
     if player == bot:
         return "Draw"
     elif plays in play:
-        return message[play.index(plays)]
         global game_points
         game_points += 1
+        return message[play.index(plays)]
+    else:
         return message[play.index(plays[::-1])]
 
 
